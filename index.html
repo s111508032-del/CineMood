@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineMood｜復古明信片電影推薦小工具</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-default">
+  <!-- 節日氛圍裝飾層（飄雪、燈籠、南瓜、煙火、槲寄生、花瓣等） -->
+  <div id="festive-decor" class="festive-decor" aria-hidden="true"></div>
+
+  <header class="app-header">
+    <div class="container">
+      <h1>🎬 CineMood</h1>
+      <p class="subtitle">復古膠捲色調 × 明信片收藏，輸入今日心情挑選此刻的電影</p>
+      <div class="theme-controls">
+        <span id="theme-badge" class="theme-badge">✨ 目前主題：日常復古淺色</span>
+        <select id="theme-switcher" title="手動預覽節日主題">
+          <option value="auto">自動依今日日期切換</option>
+          <option value="default">預覽：日常復古淺色</option>
+          <option value="newyear">預覽：跨年新年 (12/27–1/7)</option>
+          <option value="cny">預覽：農曆過年 (台灣春節)</option>
+          <option value="dragonboat">預覽：端午節 (前後三天)</option>
+          <option value="midautumn">預覽：中秋節 (前後三天)</option>
+          <option value="halloween">預覽：萬聖節 (10/27–11/3)</option>
+          <option value="hp">預覽：哈利波特電影週年 (全8集)</option>
+          <option value="christmas">預覽：聖誕節 (12/01–12/26)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 導覽分頁 -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="recommend">✨ 今日推薦</button>
+      <button class="tab-btn" data-tab="watched">🎞️ 看過片單</button>
+      <button class="tab-btn" data-tab="history">📝 推薦紀錄</button>
+      <button class="tab-btn" data-tab="stats">📊 分類統計</button>
+    </nav>
+
+    <!-- 1. 今日推薦區塊 -->
+    <section id="tab-recommend" class="tab-content active">
+      <div class="card">
+        <h2>告訴我今天的你</h2>
+        <form id="recommend-form" class="form-grid">
+          <div class="form-group">
+            <label for="mood">今天的心情 *</label>
+            <select id="mood" required>
+              <option value="開心">開心 / 愉悅</option>
+              <option value="放鬆">放鬆 / 愜意</option>
+              <option value="難過">難過 / 低落</option>
+              <option value="焦慮">焦慮 / 壓力大</option>
+              <option value="無聊">無聊 / 想找刺激</option>
+              <option value="孤單">孤單 / 想被治癒</option>
+              <option value="熱血">熱血 / 充滿幹勁</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="weather">今天的天氣 *</label>
+            <select id="weather" required>
+              <option value="晴天">☀️ 晴天</option>
+              <option value="陰天">☁️ 陰天</option>
+              <option value="雨天">🌧️ 雨天</option>
+              <option value="微涼">🍃 微涼 / 刮風</option>
+              <option value="寒冷">❄️ 寒冷</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="holiday">當天是否有特殊節日</label>
+            <select id="holiday">
+              <option value="無">無特殊節日</option>
+              <option value="週末">週末 / 連假</option>
+              <option value="生日">生日 / 紀念日</option>
+              <option value="聖誕節">聖誕節 / 跨年</option>
+              <option value="情人節">情人節</option>
+              <option value="農曆新年">農曆新年 / 團圓日</option>
+              <option value="端午節">端午節</option>
+              <option value="中秋節">中秋節</option>
+              <option value="萬聖節">萬聖節</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="genre">喜好的電影類型 *</label>
+            <select id="genre" required>
+              <option value="不限">不限類型</option>
+              <option value="劇情">劇情</option>
+              <option value="愛情">愛情</option>
+              <option value="喜劇">喜劇</option>
+              <option value="科幻">科幻</option>
+              <option value="動畫">動畫</option>
+              <option value="懸疑">懸疑</option>
+              <option value="冒險">冒險</option>
+            </select>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="event">今天發生的事</label>
+            <input type="text" id="event" placeholder="例如：加班到很晚、和朋友聚餐、剛看完一場展覽...">
+          </div>
+
+          <div class="form-group full-width">
+            <label for="favorite">過去看過的電影或喜歡的小說</label>
+            <input type="text" id="favorite" placeholder="例如：《星際效應》、《解憂雜貨店》、《白日夢冒險王》...">
+          </div>
+
+          <div class="form-actions full-width">
+            <button type="submit" class="btn btn-primary">產生今日專屬明信片推薦</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 推薦結果顯示區 -->
+      <div id="recommendation-result" class="card result-card hidden">
+        <div class="result-badge">為你精選</div>
+        <div class="result-layout">
+          <div id="rec-postcard" class="postcard result-postcard" title="點擊查看完整簡介與電影主題曲"></div>
+          <div class="result-info">
+            <h3 id="rec-title" class="rec-display-title"></h3>
+            <div class="meta-tags" id="rec-meta"></div>
+            <p id="rec-reason" class="reason-text"></p>
+            <p id="rec-desc" class="desc-text"></p>
+            <p id="rec-theme-song" class="theme-song-preview"></p>
+            <div class="result-buttons">
+              <button id="btn-open-rec-modal" class="btn btn-secondary">🎵 查看簡介與主題曲</button>
+              <button id="btn-save-rec" class="btn btn-primary">儲存這筆推薦紀錄</button>
+              <button id="btn-reroll" class="btn btn-outline">換一部推薦</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 看過片單區塊（明信片風格） -->
+    <section id="tab-watched" class="tab-content">
+      <div class="card">
+        <h2>新增你看過的電影</h2>
+        <p class="section-hint" style="margin-bottom: 14px;">輸入片名後，系統會自動透過 <strong>TMDB API</strong> 抓取官方海報封面與電影簡介（歐美劇建議輸入英文片名，亞洲劇建議輸入中文片名）。</p>
+        <form id="watched-form" class="form-grid">
+          <div class="form-group">
+            <label for="w-title">電影名稱 *（歐美請填英文，亞洲請填中文）</label>
+            <input type="text" id="w-title" list="movie-suggestions" required placeholder="例如：About Time 或 寄生上流">
+            <datalist id="movie-suggestions"></datalist>
+          </div>
+          <div class="form-group">
+            <label for="w-country">國家 *</label>
+            <input type="text" id="w-country" required placeholder="例如：英國、美國、日本、韓國、台灣">
+          </div>
+          <div class="form-group">
+            <label for="w-genre">類型 *</label>
+            <select id="w-genre" required>
+              <option value="劇情">劇情</option>
+              <option value="愛情">愛情</option>
+              <option value="喜劇">喜劇</option>
+              <option value="科幻">科幻</option>
+              <option value="動畫">動畫</option>
+              <option value="懸疑">懸疑</option>
+              <option value="冒險">冒險</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="w-rating">評分 (1~5)</label>
+            <select id="w-rating">
+              <option value="5">★★★★★ (5)</option>
+              <option value="4">★★★★ (4)</option>
+              <option value="3">★★★ (3)</option>
+              <option value="2">★★ (2)</option>
+              <option value="1">★ (1)</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label for="w-cover">封面圖片網址（選填，留空將自動從 TMDB 抓取官方海報）</label>
+            <input type="url" id="w-cover" placeholder="https://example.com/poster.jpg">
+          </div>
+          <div class="form-actions full-width">
+            <button type="submit" id="btn-add-watched" class="btn btn-primary">加入看過片單</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div>
+            <h2>已看過的電影封面</h2>
+            <p class="section-hint">點擊任一張電影明信片封面，即可展開完整簡介與電影主題曲</p>
+          </div>
+          <div class="filter-bar">
+            <select id="watched-filter-genre">
+              <option value="全部">所有類型</option>
+              <option value="劇情">劇情</option>
+              <option value="愛情">愛情</option>
+              <option value="喜劇">喜劇</option>
+              <option value="科幻">科幻</option>
+              <option value="動畫">動畫</option>
+              <option value="懸疑">懸疑</option>
+              <option value="冒險">冒險</option>
+            </select>
+            <select id="watched-filter-country">
+              <option value="全部">所有國家</option>
+            </select>
+          </div>
+        </div>
+        <div id="watched-grid" class="postcard-grid"></div>
+      </div>
+    </section>
+
+    <!-- 3. 推薦紀錄區塊 -->
+    <section id="tab-history" class="tab-content">
+      <div class="card">
+        <div class="section-header">
+          <h2>工具推薦紀錄</h2>
+          <div class="filter-bar">
+            <select id="history-filter-mood">
+              <option value="全部">所有心情</option>
+              <option value="開心">開心</option>
+              <option value="放鬆">放鬆</option>
+              <option value="難過">難過</option>
+              <option value="焦慮">焦慮</option>
+              <option value="無聊">無聊</option>
+              <option value="孤單">孤單</option>
+              <option value="熱血">熱血</option>
+            </select>
+            <select id="history-filter-country">
+              <option value="全部">所有國家</option>
+            </select>
+          </div>
+        </div>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </section>
+
+    <!-- 4. 分類統計區塊 -->
+    <section id="tab-stats" class="tab-content">
+      <div class="stats-overview">
+        <div class="stat-box">
+          <div class="stat-num" id="stat-total-watched">0</div>
+          <div class="stat-label">已看過電影</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-total-history">0</div>
+          <div class="stat-label">累積推薦紀錄</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="stat-total-countries">0</div>
+          <div class="stat-label">涵蓋國家數</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="card">
+          <h3>🌍 電影國家分布統計</h3>
+          <div id="stat-country-chart" class="bar-chart"></div>
+        </div>
+
+        <div class="card">
+          <h3>🎭 電影類型分布統計</h3>
+          <div id="stat-genre-chart" class="bar-chart"></div>
+        </div>
+
+        <div class="card full-width">
+          <h3>😊 推薦時的心情與天氣分布</h3>
+          <div class="sub-stats-grid">
+            <div>
+              <h4>心情紀錄</h4>
+              <div id="stat-mood-chart" class="bar-chart"></div>
+            </div>
+            <div>
+              <h4>天氣紀錄</h4>
+              <div id="stat-weather-chart" class="bar-chart"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card danger-zone">
+        <h3>資料管理</h3>
+        <p>所有資料均儲存在您的瀏覽器 localStorage 中。海報資料由 TMDB API 自動提供。</p>
+        <button id="btn-reset-data" class="btn btn-danger">清除所有紀錄並恢復預設範例</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 電影簡介與主題曲彈窗 Modal -->
+  <div id="movie-modal" class="modal-overlay hidden" aria-hidden="true">
+    <div class="modal-postcard" role="dialog" aria-modal="true">
+      <button id="modal-close" class="modal-close" aria-label="關閉">×</button>
+      <div class="modal-body">
+        <div id="modal-cover" class="modal-cover-box"></div>
+        <div class="modal-info">
+          <div id="modal-meta" class="meta-tags"></div>
+          <h2 id="modal-title" class="modal-title"></h2>
+          <p id="modal-desc" class="modal-desc"></p>
+          <div class="modal-song-box">
+            <div class="modal-song-label">🎵 電影主題曲</div>
+            <div id="modal-song-text" class="modal-song-text"></div>
+            <a id="modal-song-link" class="btn btn-primary btn-sm" target="_blank" rel="noopener noreferrer">前往 YouTube 搜尋聆聽</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
